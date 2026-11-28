@@ -1,0 +1,573 @@
+// Postcards: the discussion list as cards.
+//
+// Everything is scoped to `.Postcards` (the list) and `.Postcard` (one card),
+// so a list Postcards stands down on keeps core's look untouched. Colors come
+// only from Flarum's CSS properties, so themes and dark mode carry over; link
+// rules are prefixed with `html:not(#x-hi)` to beat themes that recolor
+// every link (Bespoke's `:root:not([data-theme^="dark"]) a:not(.Button)`).
+
+.Postcards {
+  --postcard-gap: 16px;
+  --postcard-cols: 3;
+  --postcard-bg: var(--body-bg);
+  --postcard-line: var(--control-bg);
+  --postcard-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.05);
+  --postcard-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 8px 20px rgba(0, 0, 0, 0.08);
+
+  &.Postcards--cols-2 {
+    --postcard-cols: 2;
+  }
+  &.Postcards--cols-4 {
+    --postcard-cols: 4;
+  }
+
+  .DiscussionList-loadMore {
+    margin-top: var(--postcard-gap);
+  }
+}
+
+[data-theme^='dark'] .Postcards {
+  --postcard-bg: color-mix(in srgb, var(--body-bg) 93%, #fff);
+  --postcard-line: color-mix(in srgb, var(--body-bg) 85%, #fff);
+  --postcard-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --postcard-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+// List and item layout. 🚨 Prefixed with `html:not(#x-hi)`: themes style the
+// list and its rows as cards of their own (Bespoke's feed and grid modes add
+// padding, borders, shadows and their own grid), and those rules must lose.
+html:not(#x-hi) {
+  .Postcards .DiscussionList-discussions {
+    display: grid;
+    gap: var(--postcard-gap);
+    grid-template-columns: repeat(var(--postcard-cols), minmax(0, 1fr));
+
+    > li {
+      display: flex;
+      min-width: 0;
+    }
+  }
+
+  // Masonry: CSS columns, no script. Each card keeps its picture's own shape.
+  .Postcards--masonry .DiscussionList-discussions {
+    display: block;
+    columns: var(--postcard-cols);
+    column-gap: var(--postcard-gap);
+
+    > li {
+      break-inside: avoid;
+      margin-bottom: var(--postcard-gap);
+    }
+  }
+
+  // Masonry placed by script (masonry.ts): each card absolutely positioned in
+  // the shortest column. Until the script runs, the CSS columns above apply.
+  .Postcards--masonry .DiscussionList-discussions[data-postcards-placed] {
+    position: relative;
+    columns: auto;
+
+    > li {
+      position: absolute;
+      top: 0;
+      left: 0;
+      margin: 0;
+      width: ~'calc((100% - (var(--postcard-cols) - 1) * var(--postcard-gap)) / var(--postcard-cols))';
+    }
+    > li.Postcard-featured {
+      width: 100%;
+    }
+  }
+
+  .Postcards--wide .DiscussionList-discussions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // The lead card spans the whole list.
+  .Postcards .DiscussionList-discussions > li.Postcard-featured {
+    grid-column: ~'1 / -1';
+    column-span: all;
+
+    .Postcard-cover {
+      aspect-ratio: 21 / 9 !important;
+    }
+    .Postcard-title {
+      font-size: 20px;
+    }
+  }
+
+  // Core's DiscussionListItem stays the wrapper (swipe actions, the controls
+  // menu); only its row spacing and hover background are taken off.
+  .Postcards .DiscussionListItem.Postcard-item {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 10px;
+    background: none;
+    // !important: Bespoke's script sets each row's tag-colored border inline.
+    border: 0 !important;
+    box-shadow: none;
+    transform: none;
+    overflow: visible;
+
+    &:hover {
+      background: none;
+      box-shadow: none;
+      transform: none;
+    }
+    // A theme's own unread marker or accent edge would sit on the card's corner.
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// The ⋮ menu sits on the cover's corner. Phones keep core's swipe controls.
+@media @tablet-up {
+  .Postcards .DiscussionListItem.Postcard-item .DiscussionListItem-controls {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+
+    > .Dropdown-toggle {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 50%;
+    }
+  }
+}
+
+.Postcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-color);
+  background: var(--postcard-bg);
+  border: 1px solid var(--postcard-line);
+  border-radius: 10px;
+  box-shadow: var(--postcard-shadow);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+
+  .Postcard-item:hover > & {
+    transform: translateY(-2px);
+    box-shadow: var(--postcard-shadow-hover);
+  }
+  &:focus-within {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+  .Postcard-item--unread > &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--primary-color);
+    z-index: 3;
+  }
+  .Postcard-item--locked > & {
+    opacity: 0.85;
+  }
+  .DiscussionListItem--hidden > & {
+    border: 2px dashed var(--muted-color);
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Postcard {
+    transition: none;
+
+    .Postcard-item:hover > & {
+      transform: none;
+    }
+  }
+}
+
+// ── Cover ────────────────────────────────────────────────────────────
+.Postcard-cover {
+  position: relative;
+  flex: none;
+  aspect-ratio: var(--postcard-ratio, 16 / 9);
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--postcard-tag, var(--primary-color));
+
+  .DiscussionListItem-badges {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    margin: 0;
+    display: flex;
+    gap: 4px;
+    z-index: 2;
+  }
+}
+
+.Postcard-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--control-bg);
+}
+
+// The tag-color panel: always under the picture, so a picture that fails to
+// load leaves it showing instead of a broken image.
+.Postcard-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--postcard-tag, var(--primary-color));
+}
+// The panel's own color decides its text color, not the theme: a literal is
+// right here because the background is the tag's color in every theme. When
+// ernestdefoe/livery is installed, its --tag-text for the tag (published on
+// the panel's [data-tag-vars] attribute) wins.
+.Postcard-panel--onDark {
+  color: var(--tag-text, #fff);
+}
+.Postcard-panel--onLight {
+  color: var(--tag-text, #1b1d21);
+}
+.Postcard-letter {
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+.Postcard-tagName {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  max-width: 60%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+  color: inherit;
+}
+
+// Masonry: a picture with a known size has it inline; one without waits at
+// 4:3 and takes its own shape once loaded (--postcard-natural, set in card.tsx).
+.Postcards--masonry .Postcard-cover {
+  aspect-ratio: var(--postcard-natural, 4 / 3);
+}
+.Postcards--masonry .Postcard-cover--panel {
+  aspect-ratio: 2 / 1 !important;
+}
+
+.Postcard-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding-left: 4px;
+    border-radius: 50%;
+    font-size: 20px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.6);
+  }
+}
+
+// ── Body ─────────────────────────────────────────────────────────────
+.Postcard-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 14px 12px;
+}
+
+.Postcard-author {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+  margin: -22px 0 6px;
+}
+.Postcard-avatar {
+  position: relative;
+  z-index: 2;
+  flex: none;
+
+  .Avatar {
+    --size: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+    line-height: 44px;
+    box-shadow: 0 0 0 3px var(--postcard-bg);
+  }
+}
+.Postcard-author--inline {
+  align-items: center;
+  margin-top: 10px;
+
+  .Postcard-avatar .Avatar {
+    --size: 24px;
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+    line-height: 24px;
+    box-shadow: none;
+  }
+}
+.Postcard-who {
+  min-width: 0;
+  padding-bottom: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--muted-color);
+}
+.Postcard-name {
+  font-weight: 700;
+  color: var(--heading-color);
+}
+
+.Postcard-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--heading-color);
+  overflow-wrap: anywhere;
+
+  .Postcard-item--unread & {
+    font-weight: 800;
+  }
+  mark {
+    background: none;
+    box-shadow: none;
+    font-weight: bold;
+    color: inherit;
+  }
+}
+
+// One link per card: the title, stretched over the whole card.
+html:not(#x-hi) .Postcard .Postcard-link {
+  color: var(--heading-color);
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+// Everything else you can click sits above the stretched link.
+.Postcard-info,
+.Postcard-foot .DiscussionListItem-count,
+.Postcard-last {
+  position: relative;
+  z-index: 2;
+}
+
+.Postcard-info {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  margin: 0 0 6px;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  font-size: 11px;
+  color: var(--muted-color);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  > li {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+}
+
+.Postcard-excerpt {
+  display: -webkit-box;
+  margin: 0 0 10px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+
+  mark {
+    background: none;
+    box-shadow: none;
+    font-weight: bold;
+    color: inherit;
+  }
+}
+
+.Postcard-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 9px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted-color);
+  border-top: 1px solid var(--postcard-line);
+
+  .DiscussionListItem-count,
+  .DiscussionListItem-stats-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--muted-color);
+    background: none;
+
+    .icon {
+      display: inline-block;
+    }
+  }
+  .unread & .DiscussionListItem-count,
+  .Postcard-item--unread & .DiscussionListItem-count {
+    color: var(--primary-color);
+    background: none;
+    font-weight: 700;
+  }
+}
+.Postcard-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.Postcard-spacer {
+  flex: 1;
+}
+.Postcard-last {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.Postcard-lastName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.Postcard-mini {
+  --size: 18px;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  font-size: 9px;
+  line-height: 18px;
+}
+.Postcard-unreadDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+// ── Wide: cover on the left ──────────────────────────────────────────
+@media @tablet-up {
+  .Postcards--wide {
+    .Postcard {
+      flex-direction: row;
+    }
+    .Postcard-cover {
+      width: 300px;
+      aspect-ratio: auto;
+      min-height: 170px;
+    }
+    .Postcard-body {
+      padding: 14px 16px 12px 38px;
+    }
+    .Postcard-author {
+      align-items: center;
+      margin-top: 0;
+    }
+    .Postcard-avatar {
+      margin-left: -60px;
+    }
+    .Postcard-author--inline .Postcard-avatar {
+      margin-left: 0;
+    }
+    .Postcard-title {
+      font-size: 17px;
+    }
+  }
+}
+
+// ── Tablet: at most two columns ──────────────────────────────────────
+@media @tablet {
+  .Postcards.Postcards--cols-3,
+  .Postcards.Postcards--cols-4 {
+    --postcard-cols: 2;
+  }
+}
+
+// ── Phones: one column, compact covers ───────────────────────────────
+@media @phone {
+  .DiscussionList.Postcards {
+    --postcard-cols: 1;
+    --postcard-gap: 12px;
+    margin: 0;
+  }
+  // One column: every cover the same compact 2:1, so three cards fit in about two screens.
+  .Postcards .Postcard-cover {
+    aspect-ratio: 2 / 1 !important;
+  }
+  html:not(#x-hi) .Postcards .DiscussionList-discussions > li.Postcard-featured .Postcard-cover {
+    aspect-ratio: 2 / 1 !important;
+  }
+  .Postcard-author {
+    margin-top: -18px;
+  }
+  .Postcard-avatar .Avatar {
+    --size: 36px;
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+    line-height: 36px;
+  }
+}
