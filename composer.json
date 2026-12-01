@@ -1,0 +1,123 @@
+{
+    "name": "ernestdefoe/postcards",
+    "description": "Postcards: the discussion list as cards. The first picture or video of each discussion on the front, the author's avatar over it, an excerpt and the counts below. Grid, masonry or wide, per tag, with uploaded tag covers and a built-in view counter.",
+    "keywords": [
+        "flarum",
+        "flarum-extension",
+        "discussion cards",
+        "cards",
+        "masonry",
+        "grid",
+        "thumbnails"
+    ],
+    "type": "flarum-extension",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Ernest Defoe",
+            "email": "ernestdefoe@gmail.com"
+        }
+    ],
+    "homepage": "https://github.com/ernestdefoe/postcards",
+    "support": {
+        "issues": "https://github.com/ernestdefoe/postcards/issues",
+        "source": "https://github.com/ernestdefoe/postcards"
+    },
+    "funding": [
+        {
+            "type": "other",
+            "url": "https://buymeacoffee.com/ernestdefoe"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "flarum/core": "^2.0",
+        "intervention/image": "^3.0"
+    },
+    "conflict": {
+        "ernestdefoe/marquee": "<1.26.4"
+    },
+    "suggest": {
+        "flarum/tags": "Cards per tag, tag colours on cards without a picture, and an uploaded cover image per tag.",
+        "fof/upload": "Pictures uploaded with fof/upload become covers.",
+        "ernestdefoe/scribe": "Videos embedded with Scribe show their thumbnail.",
+        "ernestdefoe/tag-covers": "A tag's Tag Covers banner is used for its discussions when Postcards has no cover for that tag.",
+        "fof/discussion-views": "Cards show its view count instead of Postcards' own.",
+        "michaelbelgium/flarum-discussion-views": "Cards show its view count instead of Postcards' own.",
+        "ernestdefoe/cascade": "Postcards steps aside on Cascade, which draws its own feed.",
+        "ernestdefoe/studio": "Postcards steps aside on Studio, which draws its own gallery.",
+        "ernestdefoe/broadsheet": "Postcards steps aside on Broadsheet, which draws its own front page.",
+        "ernestdefoe/warren": "Postcards steps aside on Warren, which draws its own rows.",
+        "ernestdefoe/marquee": "A discussion linked to a movie, show, game, book or album shows the title's poster or backdrop on its card."
+    },
+    "autoload": {
+        "psr-4": {
+            "ErnestDefoe\\Postcards\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ErnestDefoe\\Postcards\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "flarum-extension": {
+            "title": "Postcards",
+            "category": "feature",
+            "icon": {
+                "name": "fas fa-images",
+                "backgroundColor": "#e2a33f",
+                "color": "#fff"
+            },
+            "optional-dependencies": [
+                "flarum/tags",
+                "fof/upload",
+                "ernestdefoe/scribe",
+                "ernestdefoe/tag-covers",
+                "fof/discussion-views",
+                "michaelbelgium/flarum-discussion-views",
+                "ernestdefoe/cascade",
+                "ernestdefoe/studio",
+                "ernestdefoe/broadsheet",
+                "ernestdefoe/warren",
+                "ernestdefoe/marquee"
+            ]
+        }
+    },
+    "require-dev": {
+        "ernestdefoe/marquee": "^1.20",
+        "ernestdefoe/spoiler-shield": "^1.1",
+        "flarum/approval": "^2.0",
+        "flarum/markdown": "^2.0",
+        "flarum/phpstan": "^2.0",
+        "flarum/tags": "^2.0",
+        "flarum/testing": "^2.0",
+        "fof/upload": "^2.0",
+        "laravel/pint": "^1.32",
+        "phpstan/phpstan-strict-rules": "^2.0"
+    },
+    "scripts": {
+        "test": [
+            "@test:integration"
+        ],
+        "test:integration": "phpunit -c tests/phpunit.integration.xml",
+        "test:setup": "@php tests/integration/setup.php",
+        "analyse:phpstan": "phpstan analyse",
+        "style": "pint --test",
+        "style:fix": "pint"
+    },
+    "scripts-descriptions": {
+        "test": "Runs all tests.",
+        "test:integration": "Runs all integration tests.",
+        "test:setup": "Sets up a database for use with integration tests. Execute this only once.",
+        "analyse:phpstan": "Run static analysis"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": false
+        }
+    },
+    "minimum-stability": "beta",
+    "prefer-stable": true
+}
