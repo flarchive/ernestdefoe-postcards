@@ -1,0 +1,68 @@
+// Postcards admin: the default cover and the per-tag table.
+.PostcardsCovers-heading {
+  margin-top: 24px;
+}
+.PostcardsCovers-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.PostcardsCovers-table {
+  border-collapse: collapse;
+  min-width: 640px;
+
+  th,
+  td {
+    padding: 6px 8px;
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: middle;
+    color: var(--text-color);
+    border-bottom: 1px solid var(--control-bg);
+  }
+  thead th {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--muted-color);
+  }
+  tbody th {
+    font-weight: 600;
+  }
+  .Select {
+    min-width: 120px;
+  }
+}
+.PostcardsCovers-child {
+  padding-left: 26px !important;
+}
+.PostcardsCovers-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+.PostcardsCovers-cover {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.PostcardsCovers-thumb {
+  display: inline-block;
+  flex: none;
+  width: 64px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--control-bg);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+.PostcardsTools .Button {
+  margin-bottom: 8px;
+}
